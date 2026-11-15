@@ -1,0 +1,21 @@
+{
+  "ad_limit": 0.15100717304125644,
+  "ad_z": 0.5,
+  "n_train": 4518,
+  "n_bits": 770,
+  "binary_families": [
+    "ECFP4",
+    "MACCS",
+    "PubChem",
+    "KlekotaRoth"
+  ],
+  "pool_sizes": {
+    "ECFP4": 200,
+    "MACCS": 120,
+    "PubChem": 200,
+    "KlekotaRoth": 250
+  },
+  "metric": "tanimoto_distance",
+  "feature_space": "shap_mrmr_binary_pools",
+  "source_sdf": "HDAC6_train.sdf"
+}

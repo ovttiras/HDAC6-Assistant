@@ -1,0 +1,17 @@
+# Visual identity of the HDAC6 Assistant web application.
+# Colours here are kept in sync with ui_theme.py (CSS custom properties).
+
+[theme]
+base = "light"
+primaryColor = "#4F46E5"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6FC"
+textColor = "#0F172A"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = true
+
+[server]
+maxUploadSize = 200
