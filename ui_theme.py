@@ -2,8 +2,8 @@
 
 This module holds *only* visual concerns: the design tokens, the injected
 stylesheet and a small set of reusable layout primitives (hero banner,
-feature grid, numbered section headers, cards, status pills, run buttons,
-empty states, footer).  No scientific logic lives here, so the modelling
+numbered section headers, cards, status pills, run buttons, empty
+states, footer).  No scientific logic lives here, so the modelling
 code in ``HDAC6_Predictor.py`` stays readable and the look of the whole
 application can be changed from a single place.
 
@@ -12,10 +12,7 @@ Design tokens are mirrored in ``.streamlit/config.toml``.
 
 from __future__ import annotations
 
-import base64
-from functools import lru_cache
-from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Sequence
 
 import streamlit as st
 
@@ -74,6 +71,16 @@ html, body, .stApp, [class*="st-"], button, input, textarea, select {
 h1, h2, h3, h4, h5 { color: var(--hx-ink); letter-spacing: -.021em; font-weight: 700; }
 code, pre, .stCode, [data-testid="stCodeBlock"] * { font-family: 'JetBrains Mono', ui-monospace, monospace !important; }
 
+/* The blanket Inter rule above also matches Streamlit's icon spans (their class
+   starts with "st-"), which breaks the Material ligatures and prints the raw
+   glyph name, e.g. "keyboard_arrow_right", on top of the label.  Hand those
+   elements back to the icon font. */
+[data-testid="stIconMaterial"], [data-testid="stExpanderToggleIcon"],
+.material-symbols-rounded, .material-icons, .material-icons-outlined {
+  font-family: 'Material Symbols Rounded', 'Material Icons' !important;
+  font-variant-ligatures: normal !important;
+}
+
 /* ---------- hero ---------- */
 .hx-hero {
   position: relative; overflow: hidden;
@@ -107,18 +114,6 @@ code, pre, .stCode, [data-testid="stCodeBlock"] * { font-family: 'JetBrains Mono
   color: #E6EBF5; padding: .32rem .75rem; border-radius: 999px;
   font-size: .765rem; font-weight: 500; white-space: nowrap;
 }
-
-/* ---------- feature grid ---------- */
-.hx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: .85rem; margin: 1.1rem 0 .35rem; }
-.hx-fcard {
-  background: var(--hx-surface); border: 1px solid var(--hx-line);
-  border-radius: var(--hx-radius); padding: 1.05rem 1.1rem 1.15rem;
-  box-shadow: var(--hx-shadow); transition: transform .18s ease, border-color .18s ease;
-}
-.hx-fcard:hover { transform: translateY(-3px); border-color: rgba(79, 70, 229, .40); }
-.hx-fcard img { width: 38px; height: 38px; object-fit: contain; margin-bottom: .65rem; }
-.hx-fcard h4 { font-size: .93rem; font-weight: 700; margin: 0 0 .22rem; }
-.hx-fcard p { font-size: .805rem; color: var(--hx-muted); line-height: 1.48; margin: 0; }
 
 /* ---------- section headers ---------- */
 .hx-sec { display: flex; align-items: flex-start; gap: .85rem; margin: 2.4rem 0 .9rem; }
@@ -237,11 +232,6 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVert
   color: var(--hx-muted); margin: 1.35rem 0 .45rem;
 }
 [data-testid="stSidebar"] .hx-side-body { font-size: .83rem; color: #334155; line-height: 1.55; }
-.hx-side-note {
-  font-size: .765rem; color: var(--hx-muted); background: var(--hx-surface);
-  border: 1px solid var(--hx-line); border-left: 3px solid var(--hx-accent);
-  border-radius: 10px; padding: .6rem .7rem; line-height: 1.45;
-}
 
 /* ---------- footer ---------- */
 .hx-footer {
@@ -256,17 +246,6 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVert
 def inject_theme() -> None:
     """Inject the stylesheet. Call once, right after ``st.set_page_config``."""
     st.markdown(f"<style>{_CSS}</style>", unsafe_allow_html=True)
-
-
-@lru_cache(maxsize=32)
-def image_data_uri(path: str) -> str:
-    """Return a base64 ``data:`` URI so icons can live inside styled HTML cards."""
-    candidate = Path(path)
-    if not candidate.is_file():
-        return ""
-    suffix = candidate.suffix.lower().lstrip(".") or "png"
-    mime = "jpeg" if suffix in {"jpg", "jpeg"} else suffix
-    return f"data:image/{mime};base64," + base64.b64encode(candidate.read_bytes()).decode("ascii")
 
 
 # --------------------------------------------------------------------------
@@ -284,18 +263,6 @@ def hero(eyebrow: str, title: str, subtitle: str, chips: Sequence[str] = ()) -> 
         </div>
         """,
         unsafe_allow_html=True,
-    )
-
-
-def feature_grid(items: Iterable[tuple]) -> None:
-    """``items``: iterable of ``(icon_path, title, one_line_description)``."""
-    cards = []
-    for icon, title, text in items:
-        uri = image_data_uri(icon)
-        img = f"<img src='{uri}' alt=''/>" if uri else ""
-        cards.append(f"<div class='hx-fcard'>{img}<h4>{title}</h4><p>{text}</p></div>")
-    st.markdown(
-        "<div class='hx-grid'>" + "".join(cards) + "</div>", unsafe_allow_html=True
     )
 
 
@@ -387,10 +354,6 @@ def side_label(text: str) -> None:
 
 def side_body(markdown_text: str) -> None:
     st.markdown(f"<div class='hx-side-body'>{markdown_text}</div>", unsafe_allow_html=True)
-
-
-def side_note(text: str) -> None:
-    st.markdown(f"<div class='hx-side-note'>{text}</div>", unsafe_allow_html=True)
 
 
 def footer(left_html: str, right_html: str = "") -> None:

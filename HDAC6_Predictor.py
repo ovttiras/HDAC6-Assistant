@@ -61,39 +61,6 @@ ui.hero(
     ),
 )
 
-ui.feature_grid(
-    (
-        (
-            "figures/molecule.png",
-            "Molecule generation",
-            "SMILES-RNN prior steered by reinforcement learning towards high predicted "
-            "pIC50 inside the applicability domain.",
-        ),
-        (
-            "figures/machine-learning.png",
-            "Machine learning",
-            "Five CatBoost regressors fused by non-negative simplex weights fitted on "
-            "out-of-fold predictions.",
-        ),
-        (
-            "figures/target.png",
-            "OECD practice",
-            "Dual-component uncertainty: consensus disagreement plus structural distance "
-            "to the training set.",
-        ),
-        (
-            "figures/puzzle-piece.png",
-            "Muegge's rules",
-            "Drug-likeness radar and a search for fragments that favour HDAC6 inhibition.",
-        ),
-        (
-            "figures/alert.png",
-            "Structural alerts",
-            "Brenk filters, PAINS and toxicophores highlighted directly on the structure.",
-        ),
-    )
-)
-
 with st.expander("Methodology in detail — models, uncertainty and filters", expanded=False):
     _about_tabs = st.tabs(
         [
@@ -181,13 +148,6 @@ with st.sidebar:
         "Late fusion, non-negative simplex weights.<br>"
         "AD: D = 1 − Tc, cutoff ⟨D⟩ + 0.5·s."
     )
-
-    ui.side_label("Good to know")
-    ui.side_note(
-        "PaDEL fingerprints are the slow step — one structure takes seconds, a large file "
-        "takes minutes. Reported values are model estimates, not experimental measurements."
-    )
-
 
 
 def try_parse_smiles_from_ketcher(s):
@@ -2096,7 +2056,7 @@ class set_molecules(Models):
             inchi = str(Chem.MolToInchi(mol)) if mol is not None else ""
             struct.append(rec.smiles if rec.smiles else (Chem.MolToSmiles(mol) if mol is not None else ""))
             if inchi in self.res:
-                exp_act.append(self.res[inchi][0]["pchembl_value_mean"])
+                exp_act.append(round(self.res[inchi][0]["pchembl_value_mean"], 2))
                 chembl_id.append(str(self.res[inchi][0]["molecule_chembl_id"]))
                 y_pred_con_act.append("see experimental value")
                 d_nearest.append("-")
